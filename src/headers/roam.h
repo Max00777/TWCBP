@@ -2,6 +2,7 @@
 #define ROAM_HEADER
 #include <raylib.h>
 #include <raymath.h>
+#include "main.h"
 
 #define COLUMNS 31
 #define ROWS 17
@@ -14,6 +15,7 @@ typedef struct {
     Vector2 mousepos;
     bool exists;
     bool inmenu;
+    Rectangle rect;
 }Player;
 
 typedef struct {
@@ -24,5 +26,16 @@ typedef struct {
     char type;
 } Tile;
 
-void CreateTiles(Rectangle tilezone, Tile tiles[], int tile_side);
+void RoamCreateTiles(Rectangle tilezone, Tile tiles[], int tile_side);
+void RoamInitCollisionMap(int *map);
+
+void RoamInitPlayer(Player *player, int SCR_WIDTH, int SCR_HEIGHT);
+void RoamUpdInputBorders(Player *player, Border *borders);
+void RoamUpdPosBorders(Player *player, Border *borders, float speed, float delta_time, int SCR_WIDTH, int SCR_HEIGHT);
+
+//drawing functions
+void RoamDrawBorders(Border *borders, Color color);
+void RoamDrawPlayer(Player *player, Color color);
+
+
 #endif

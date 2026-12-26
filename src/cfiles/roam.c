@@ -3,12 +3,13 @@
 #include "raygui.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include "main.h"
 #include "roam.h"
 
 //ouais c'est chelou mais en théorie ça marche
 const int nb_tiles = (COLUMNS-1) * (ROWS-1) + 1;
 
-void CreateTiles(Rectangle tilezone, Tile tiles[], int tile_side){
+void RoamCreateTiles(Rectangle tilezone, Tile tiles[], int tile_side){
     int index_tiles = 0;
         for (int j = 0; j<ROWS-1; j++){
             for (int i = 0; i<COLUMNS-1; i++){
@@ -18,3 +19,46 @@ void CreateTiles(Rectangle tilezone, Tile tiles[], int tile_side){
             }
         }
 }
+
+
+void RoamInitCollisionMap(int *map){
+    for (int i = 0; i<COLUMNS*ROWS; i++){
+        map[i] = 1;
+    }
+}
+
+void RoamInitPlayer(Player *player, int SCR_WIDTH, int SCR_HEIGHT){
+    //meowmeowmeowmeowmeowmeow
+    player->pos = (Vector2){SCR_WIDTH/2, SCR_HEIGHT/2};
+    player->direction = (Vector2){0,0};
+    player->rect = (Rectangle){player->pos.x - 30, player->pos.y - 30, 60, 60};
+}
+
+//update input
+void RoamUpdInputBorders(Player *player, Border *borders){
+        player->direction.x = ((int)IsKeyDown(KEY_RIGHT) * (int)!(CheckCollisionRecs(player->rect, borders->rect[2]))) - ((int)IsKeyDown(KEY_LEFT)* (int)!(CheckCollisionRecs(player->rect, borders->rect[0])));
+        player->direction.y = ((int)IsKeyDown(KEY_DOWN) * (int)!(CheckCollisionRecs(player->rect, borders->rect[3]))) - ((int)IsKeyDown(KEY_UP)* (int)!(CheckCollisionRecs(player->rect, borders->rect[1])));
+        player->direction = Vector2Normalize(player->direction);
+}
+
+//update position (and check collisions)
+void RoamUpdPosBorders(Player *player, Border *borders, float speed, float delta_time, int SCR_WIDTH, int SCR_HEIGHT){
+        player->pos.x = (player->pos.x + delta_time * speed * player->direction.x) - (GetCollisionRec(player->rect, borders->rect[2]).width * (int)CheckCollisionRecs(player->rect, borders->rect[2])) + (GetCollisionRec(player->rect, borders->rect[0]).width * (int)CheckCollisionRecs(player->rect, borders->rect[0]));
+        player->pos.y = (player->pos.y + delta_time * speed * player->direction.y) - (GetCollisionRec(player->rect, borders->rect[3]).height * (int)CheckCollisionRecs(player->rect, borders->rect[3])) + (GetCollisionRec(player->rect, borders->rect[0]).height * (int)CheckCollisionRecs(player->rect, borders->rect[1]));
+        player->rect.x  = player->pos.x - player->rect.width/2;
+        player->rect.y = player->pos.y; - player->rect.height/2;
+}
+
+//drawing functions
+void RoamDrawBorders(Border *borders, Color color){
+    for (int i = 0; i<4; i++){
+        DrawRectangleRec(borders->rect[i], color);
+    }
+}
+
+void RoamDrawPlayer(Player *player, Color color){
+    DrawRectangleRec(player->rect, color);
+}
+
+// (player->pos.x + delta_time * speed * player->direction.x) + ((SCR_WIDTH-borders->border_thickness-(player->pos.x)) * (int)CheckCollisionRecs(player->rect, borders->rect[2])) + ((borders->border_thickness-(player->pos.x)) * (int)CheckCollisionRecs(player->rect, borders->rect[0]));
+// (player->pos.y + delta_time * speed * player->direction.y) + ((SCR_HEIGHT-borders->border_thickness-(player->pos.y)) * (int)CheckCollisionRecs(player->rect, borders->rect[3])) + ((borders->border_thickness-(player->pos.y)) * (int)CheckCollisionRecs(player->rect, borders->rect[1]));

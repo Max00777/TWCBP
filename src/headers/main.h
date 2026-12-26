@@ -1,0 +1,14 @@
+#ifndef MAIN_HEADER
+#define MAIN_HEADER
+
+#include <raylib.h>
+#include <raymath.h>
+
+typedef struct {
+    float border_thickness;
+    Rectangle rect[];
+}Border;
+
+void InitBorders(Border *borders, int SCR_WIDTH, int SCR_HEIGHT);
+
+#endif
