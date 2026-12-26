@@ -46,7 +46,7 @@ void RoamUpdPosBorders(Player *player, Border *borders, float speed, float delta
         player->pos.x = (player->pos.x + delta_time * speed * player->direction.x) - (GetCollisionRec(player->rect, borders->rect[2]).width * (int)CheckCollisionRecs(player->rect, borders->rect[2])) + (GetCollisionRec(player->rect, borders->rect[0]).width * (int)CheckCollisionRecs(player->rect, borders->rect[0]));
         player->pos.y = (player->pos.y + delta_time * speed * player->direction.y) - (GetCollisionRec(player->rect, borders->rect[3]).height * (int)CheckCollisionRecs(player->rect, borders->rect[3])) + (GetCollisionRec(player->rect, borders->rect[0]).height * (int)CheckCollisionRecs(player->rect, borders->rect[1]));
         player->rect.x  = player->pos.x - player->rect.width/2;
-        player->rect.y = player->pos.y; - player->rect.height/2;
+        player->rect.y = player->pos.y - player->rect.height/2;
 }
 
 //drawing functions

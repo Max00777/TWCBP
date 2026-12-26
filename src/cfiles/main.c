@@ -27,8 +27,8 @@ int main(){
     const int screen_width = GetMonitorWidth(currentm);
     const int screen_height = GetMonitorHeight(currentm);
 
-    FILE *collisionmapfile;
-    char cmap_path[] = "../data/roam/collisionmap.dat";
+    // FILE *collisionmapfile;
+    // char cmap_path[] = "../data/roam/collisionmap.dat";
 
     //initialiser fenetre
     InitWindow(screen_width, screen_height, "test");
@@ -104,8 +104,8 @@ int main(){
     float delta_time;
     int FPS;
     float speed = 500;
-    int truc;
-    int test;
+    //int truc;
+    //int test;
 
 
     while(!WindowShouldClose()){

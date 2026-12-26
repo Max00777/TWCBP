@@ -1,7 +1,7 @@
 CC := gcc
 LD := ld
 
-CFLAGS := -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
+CFLAGS := -lraylib -lGL -lm -lpthread -ldl -lrt -lX11 -Wall
 
 source_files := $(shell find src/cfiles -name *.c)
 
