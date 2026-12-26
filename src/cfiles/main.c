@@ -65,7 +65,9 @@ int main(){
     }
     WriteFileInt(collisionmapfile, &cmap_path[0], 527, &buf[0]);*/
 
-    WriteFileStr(mapfile, &map_path[0], 527);
+    int buf[527];
+    //WriteFileInt(mapfile, &map_path[0], 527, buf);
+    ReadFileInt(mapfile, &map_path[0], 527, buf);
 
     //mettre en plein écran :3
     if(!IsWindowFullscreen()){
