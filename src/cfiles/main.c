@@ -29,6 +29,8 @@ int main(){
 
     // FILE *collisionmapfile;
     // char cmap_path[] = "../data/roam/collisionmap.dat";
+    FILE *mapfile;
+    char map_path[] = "../data/roam/map.dat";
 
     //initialiser fenetre
     InitWindow(screen_width, screen_height, "test");
@@ -62,6 +64,8 @@ int main(){
         buf[i] = 1;
     }
     WriteFileInt(collisionmapfile, &cmap_path[0], 527, &buf[0]);*/
+
+    WriteFileStr(mapfile, &map_path[0], 527);
 
     //mettre en plein écran :3
     if(!IsWindowFullscreen()){

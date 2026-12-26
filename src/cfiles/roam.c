@@ -58,6 +58,7 @@ void RoamDrawBorders(Border *borders, Color color){
 
 void RoamDrawPlayer(Player *player, Color color){
     DrawRectangleRec(player->rect, color);
+    DrawPixelV(player->pos, WHITE);
 }
 
 // (player->pos.x + delta_time * speed * player->direction.x) + ((SCR_WIDTH-borders->border_thickness-(player->pos.x)) * (int)CheckCollisionRecs(player->rect, borders->rect[2])) + ((borders->border_thickness-(player->pos.x)) * (int)CheckCollisionRecs(player->rect, borders->rect[0]));
