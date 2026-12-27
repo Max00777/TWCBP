@@ -9,10 +9,15 @@
 #include "data.h"
 
 void InitBorders(Border *borders, int SCR_WIDTH, int SCR_HEIGHT){
+    borders->rect = malloc(4 * sizeof(Rectangle));
     borders->rect[0]  = (Rectangle){0, 0, borders->border_thickness, SCR_HEIGHT};                                     //gauche
     borders->rect[1] = (Rectangle){0, 0, SCR_WIDTH, borders->border_thickness};                                       //haut
     borders->rect[2]  = (Rectangle){SCR_WIDTH-borders->border_thickness, 0, borders->border_thickness, SCR_HEIGHT};    //droite
     borders->rect[3] = (Rectangle){0, SCR_HEIGHT-borders->border_thickness, SCR_WIDTH, borders->border_thickness};     //bas
+}
+
+void UndoBorders(Border *borders){
+    free(borders->rect);
 }
 
 int main(){
@@ -83,7 +88,9 @@ int main(){
 
     //initialiser le joueur
     Player player;
+    //RenderPlayer rplayer;
     RoamInitPlayer(&player, SCR_WIDTH, SCR_HEIGHT);
+    //RoamUpdRenderPlayer(player, &rplayer);
 
     //initialiser les map borders
     Border borders;
@@ -105,6 +112,7 @@ int main(){
 
     //impérativement utiliser après le initmap parce que sinon ça explose jsais pas frr
     InitBorders(&borders, SCR_WIDTH, SCR_HEIGHT);
+    const float border_thickness = borders.border_thickness;
 
     //truc de fps et tout là
     float delta_time;
@@ -127,9 +135,11 @@ int main(){
 
         //InitBorders(&borders, SCR_WIDTH, SCR_HEIGHT);
 
+        //RoamUpdRenderPlayer(player, &rplayer);
         RoamUpdInputBorders(&player, &borders);
         RoamUpdPosBorders(&player, &borders, speed, delta_time, SCR_WIDTH, SCR_HEIGHT);
-        RoamCalcTile(&player, borders, tiles[0]);
+        RoamCalcTile(&player, border_thickness, tile_side);
+        RoamGetNeighbourTiles(&player);
 
         //mouse things
         player.mousepos = GetMousePosition();
@@ -152,7 +162,7 @@ int main(){
         }
 
         //afficher lipoticha :3
-        RoamDrawPlayer(&player, RED);
+        RoamDrawPlayer(player, RED);
 
         //afficher la souris
         DrawCircle(player.mousepos.x, player.mousepos.y, 30, otherBlue);
@@ -170,18 +180,23 @@ int main(){
         DrawTextEx(DEBUG_FONT, TextFormat("FPS : %d", FPS), (Vector2){10, 10}, 50, 1, RED);
         DrawTextEx(DEBUG_FONT, TextFormat("DELTA_T : %lf", delta_time), (Vector2){10, 50}, 50, 1, RED);
         DrawTextEx(DEBUG_FONT, TextFormat("X : %f Y : %f", player.pos.x, player.pos.y), (Vector2){10, 100}, 50, 1, RED);
-        DrawTextEx(DEBUG_FONT, TextFormat("Tile %d X : %d Y : %d", player.tile, player.tile_x, player.tile_y), (Vector2){10, 150}, 50, 1, RED);
+        DrawTextEx(DEBUG_FONT, TextFormat("Tile X : %d Y : %d", player.tile_x, player.tile_y), (Vector2){10, 150}, 50, 1, RED);
         //DrawTextEx(DEBUG_FONT, TextFormat("NBTILES : %d", ROWS), (Vector2){10, 200}, 50, 1, RED);
         //DrawRectangle(1800, 960, 60, 60, RED);
 
         EndDrawing();
     }
 
+    //free les trucs alloués
+    UndoBorders(&borders);
+    RoamClosePlayer(&player);
+
     //fermer l'audio
     SetMasterVolume(0.0f);
     CloseAudioDevice();
 
     //décharger les textures, fermer la fenètre
+    UnloadFont(DEBUG_FONT);
     UnloadTexture(BG_TEXTURE);
     UnloadTexture(TILEMAP);
     UnloadTexture(GAME_TILEMAP);

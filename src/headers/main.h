@@ -6,7 +6,7 @@
 
 typedef struct {
     float border_thickness;
-    Rectangle rect[];
+    Rectangle *rect;
 }Border;
 
 void InitBorders(Border *borders, int SCR_WIDTH, int SCR_HEIGHT);

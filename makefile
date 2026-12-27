@@ -1,7 +1,7 @@
 CC := gcc
 LD := ld
 
-CFLAGS := -Wall -O1 -std=c99 -Wno-missing-braces
+CFLAGS := -Wall -O1 -std=c99 -Wno-missing-braces -fsanitize=address 
 LINKS := -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
 
 source_files := $(shell find src/cfiles -name *.c)
