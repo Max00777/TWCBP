@@ -12,9 +12,9 @@ void ReadFileInt(FILE *file, char *path, int size, int *buf){
     fread(buf, sizeof(int), size, file);
 
     //debug
-    for (int i = 0; i<size; i++){
+    /*for (int i = 0; i<size; i++){
         printf("INT : %d IS : %d\n", i, buf[i]);
-    }
+    }*/
 
     fclose(file);
 }

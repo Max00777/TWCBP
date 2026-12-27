@@ -4,8 +4,8 @@
 #include <raymath.h>
 #include "main.h"
 
-#define COLUMNS 31
-#define ROWS 17
+#define COLUMNS 30
+#define ROWS 16
 
 extern const int nb_tiles;
 
@@ -14,19 +14,21 @@ typedef struct {
     float y;
     float width;
     float height;
-    char type;
 } Tile;
 
 typedef struct {
     Vector2 pos;
     Vector2 direction;
+    Vector2 spritedir;
     Vector2 mousepos;
     bool exists;
     bool inmenu;
     Rectangle rect;
     int tile_x;
     int tile_y;
+    int tile;
     int *neighbours;
+    int animnum;
 }Player;
 
 typedef struct {
@@ -39,14 +41,16 @@ void RoamInitCollisionMap(int *map);
 void RoamInitPlayer(Player *player, int SCR_WIDTH, int SCR_HEIGHT);
 
 //void RoamUpdRenderPlayer(Player player, RenderPlayer *rplayer);
-void RoamUpdInputBorders(Player *player, Border *borders);
+void RoamUpdInput(Player *player, Border *borders, int *cmap);
 void RoamUpdPosBorders(Player *player, Border *borders, float speed, float delta_time, int SCR_WIDTH, int SCR_HEIGHT);
 void RoamCalcTile(Player *player, float border_thickness, float tile_side);
 void RoamGetNeighbourTiles(Player *player);
+void RoamUpdSprite(Player *player);
 
 //drawing functions
 void RoamDrawBorders(Border *borders, Color color);
-void RoamDrawPlayer(Player player, Color color);
+void RoamDrawPlayer(Player player, Texture2D sprites);
+void RoamDrawTiles(Tile *tiles, Texture2D TILEMAP);
 
 void RoamClosePlayer(Player *player);
 

@@ -10,5 +10,6 @@ typedef struct {
 }Border;
 
 void InitBorders(Border *borders, int SCR_WIDTH, int SCR_HEIGHT);
+float farzer(float value);
 
 #endif

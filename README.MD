@@ -1,8 +1,25 @@
 TWCBP
 
-TODO:
-loooots of things
+____TODO:________________________________________
+
+add main gameplay mechanic...
+
+fix collisions
+
+make animation system for the player
+
+make the map file useful (draw tiles accordingly)
+
+make a fucking menu 
+
+find a way to switch between the loops
+
+go to sleep
+
+assets (IRIIIIIIIS DEPEEECHE)
+
 ADD WINDOWS SUPPORT (paul ta grosse tête là)
+__________________________________________________
 
 
 This is the first game i'm making, by myself if not for my dearest helping me with the assets

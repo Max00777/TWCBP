@@ -7,14 +7,15 @@
 #include "roam.h"
 
 //ouais c'est chelou mais en théorie ça marche
-const int nb_tiles = (COLUMNS-1) * (ROWS-1) + 1;
+const int nb_tiles = COLUMNS * ROWS;
 
 void RoamCreateTiles(Rectangle tilezone, Tile tiles[], int tile_side){
     int index_tiles = 0;
-        for (int j = 0; j<ROWS-1; j++){
-            for (int i = 0; i<COLUMNS-1; i++){
-                tiles[index_tiles] = (Tile){tilezone.x + (i * tile_side), tilezone.y + (j * tile_side), tile_side, tile_side, 'g'};
-                //printf("%lf %lf", tiles[i].x, tiles[i].y, tiles[i].width, tiles[i].height);
+        for (int j = 0; j<ROWS; j++){
+            for (int i = 0; i<COLUMNS; i++){
+                tiles[index_tiles] = (Tile){tilezone.x + (i * tile_side), tilezone.y + (j * tile_side), tile_side, tile_side};
+                //printf("%lf %lf %lf %lf \n", tiles[i].x, tiles[i].y, tiles[i].width, tiles[i].height);
+                //printf("%d \n", index_tiles);
                 index_tiles++;
             }
         }
@@ -22,7 +23,7 @@ void RoamCreateTiles(Rectangle tilezone, Tile tiles[], int tile_side){
 
 
 void RoamInitCollisionMap(int *map){
-    for (int i = 0; i<COLUMNS*ROWS; i++){
+    for (int i = 0; i<nb_tiles; i++){
         map[i] = 1;
     }
 }
@@ -31,15 +32,21 @@ void RoamInitPlayer(Player *player, int SCR_WIDTH, int SCR_HEIGHT){
     //meowmeowmeowmeowmeowmeow
     player->pos = (Vector2){SCR_WIDTH/2, SCR_HEIGHT/2};
     player->direction = (Vector2){0,0};
+    player->spritedir = (Vector2){0,0};
     player->rect = (Rectangle){player->pos.x - 30, player->pos.y - 30, 60, 60};
     player->neighbours = malloc(8 * sizeof(int));
 }
 
 //update input
-void RoamUpdInputBorders(Player *player, Border *borders){
-        player->direction.x = ((int)IsKeyDown(KEY_RIGHT) * (int)!(CheckCollisionRecs(player->rect, borders->rect[2]))) - ((int)IsKeyDown(KEY_LEFT)* (int)!(CheckCollisionRecs(player->rect, borders->rect[0])));
-        player->direction.y = ((int)IsKeyDown(KEY_DOWN) * (int)!(CheckCollisionRecs(player->rect, borders->rect[3]))) - ((int)IsKeyDown(KEY_UP)* (int)!(CheckCollisionRecs(player->rect, borders->rect[1])));
+void RoamUpdInput(Player *player, Border *borders, int *cmap){
+        player->direction.x = ((int)IsKeyDown(KEY_RIGHT) * (int)!(CheckCollisionRecs(player->rect, borders->rect[2])) * cmap[player->neighbours[4]]) - ((int)IsKeyDown(KEY_LEFT) * (int)!(CheckCollisionRecs(player->rect, borders->rect[0])) * cmap[player->neighbours[3]]);
+        player->direction.y = ((int)IsKeyDown(KEY_DOWN) * (int)!(CheckCollisionRecs(player->rect, borders->rect[3])) * cmap[player->neighbours[6]]) - ((int)IsKeyDown(KEY_UP)* (int)!(CheckCollisionRecs(player->rect, borders->rect[1])) * cmap[player->neighbours[1]]);
         player->direction = Vector2Normalize(player->direction);
+}
+
+void RoamUpdSprite(Player *player){
+    player->spritedir = (Vector2){farzer(player->direction.x), farzer(player->direction.y)};
+    player->animnum = 5 + ((int)player->spritedir.y * 3) + (int)player->spritedir.x;
 }
 
 //update position (and check collisions)
@@ -63,18 +70,23 @@ void RoamUpdPosBorders(Player *player, Border *borders, float speed, float delta
 void RoamCalcTile(Player *player, float border_thickness, float tile_side){
     player->tile_x = (int)((player->pos.x - border_thickness) / tile_side);
     player->tile_y = (int)((player->pos.y - border_thickness) / tile_side);
-    //player->tile = (int)(player->tile_y * (COLUMNS-1) + player->tile_x);
+    player->tile = (int)(player->tile_y * (COLUMNS) + player->tile_x);
 }
 
 void RoamGetNeighbourTiles(Player *player){
-    player->neighbours[0] = ((player->tile_y) - 1 * (COLUMNS - 1)) + player->tile_x - 1;
-    player->neighbours[1] = ((player->tile_y) - 1 * (COLUMNS - 1)) + player->tile_x;
-    player->neighbours[2] = ((player->tile_y) - 1 * (COLUMNS - 1)) + player->tile_x + 1;
-    player->neighbours[3] = (player->tile_y * (COLUMNS - 1)) + player->tile_x - 1;
-    player->neighbours[4] = (player->tile_y * (COLUMNS - 1)) + player->tile_x + 1;
-    player->neighbours[5] = ((player->tile_y + 1)* (COLUMNS - 1)) + player->tile_x - 1;
-    player->neighbours[6] = ((player->tile_y + 1)* (COLUMNS - 1)) + player->tile_x;
-    player->neighbours[7] = ((player->tile_y + 1)* (COLUMNS - 1)) + player->tile_x + 1;
+    player->neighbours[0] = (int)((player->tile_y - 1) * (COLUMNS) + player->tile_x - 1);
+    player->neighbours[1] = (int)((player->tile_y - 1) * (COLUMNS) + player->tile_x);
+    player->neighbours[2] = (int)((player->tile_y - 1) * (COLUMNS) + player->tile_x + 1);
+    player->neighbours[3] = (int)(player->tile_y * (COLUMNS) + player->tile_x - 1);
+    player->neighbours[4] = (int)(player->tile_y * (COLUMNS) + player->tile_x + 1);
+    player->neighbours[5] = (int)((player->tile_y + 1) * (COLUMNS) + player->tile_x - 1);
+    player->neighbours[6] = (int)((player->tile_y + 1) * (COLUMNS) + player->tile_x);
+    player->neighbours[7] = (int)((player->tile_y + 1) * (COLUMNS) + player->tile_x + 1);
+    for (int i = 0; i<8; i++){
+        if(player->neighbours[i]<0 || player->neighbours[i]>479){
+            player->neighbours[i] = player->tile;
+        }
+    }
 }
 
 //drawing functions
@@ -84,9 +96,27 @@ void RoamDrawBorders(Border *borders, Color color){
     }
 }
 
-void RoamDrawPlayer(Player player, Color color){
-    DrawRectangleRec(player.rect, color);
+void RoamDrawPlayer(Player player, Texture2D sprites){
+    float tile_width = 60.0f;
+    Rectangle texture_source;
+    
+    texture_source = (Rectangle){(((player.animnum - 1) % 3) * tile_width), (((player.animnum - 1) / 3)* tile_width), tile_width, tile_width};
+
+    DrawTexturePro(sprites, texture_source, player.rect, (Vector2){0, 0}, 0.0f, WHITE);
+
+    //debug
+    //DrawRectangleRec(player.rect, RED);
     DrawPixelV(player.pos, WHITE);
+}
+
+void RoamDrawTiles(Tile *tiles, Texture2D TILEMAP){
+    //origin qui sert à jsais pas frr
+    Vector2 origin = (Vector2){0, 0};
+    for (int i = 0; i<nb_tiles; i++){
+        Rectangle texture_source = (Rectangle){(1 * tiles[i].width), (0 * tiles[i].width), tiles[i].width, tiles[i].width};
+        Rectangle texture_tile = (Rectangle){tiles[i].x, tiles[i].y, tiles[i].width, tiles[i].height};
+        DrawTexturePro(TILEMAP, texture_source, texture_tile, origin, 0.0f, WHITE); 
+    }
 }
 
 void RoamClosePlayer(Player *player){

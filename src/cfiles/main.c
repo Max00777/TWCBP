@@ -16,6 +16,16 @@ void InitBorders(Border *borders, int SCR_WIDTH, int SCR_HEIGHT){
     borders->rect[3] = (Rectangle){0, SCR_HEIGHT-borders->border_thickness, SCR_WIDTH, borders->border_thickness};     //bas
 }
 
+float farzer(float value){
+    float signe;
+    if(value == 0){
+        signe = 0;
+    } else {
+        signe = value/fabs(value);
+    }
+    return signe * ceil(fabs(value));
+}
+
 void UndoBorders(Border *borders){
     free(borders->rect);
 }
@@ -32,10 +42,10 @@ int main(){
     const int screen_width = GetMonitorWidth(currentm);
     const int screen_height = GetMonitorHeight(currentm);
 
-    // FILE *collisionmapfile;
-    // char cmap_path[] = "../data/roam/collisionmap.dat";
-    FILE *mapfile;
-    char map_path[] = "../data/roam/map.dat";
+    FILE *collisionmapfile;
+    char cmap_path[] = "../data/roam/collisionmap.dat";
+    // FILE *mapfile;
+    // char map_path[] = "../data/roam/map.dat";
 
     //initialiser fenetre
     InitWindow(screen_width, screen_height, "test");
@@ -54,25 +64,27 @@ int main(){
     //charger des textures (c'est pas comme ça qu'on va faire mais pg)
     Texture2D BG_TEXTURE;
     Texture2D TILEMAP;
+    Texture2D SPRITES;
     BG_TEXTURE = LoadTexture("../assets/imgs/REALBG.png");
     TILEMAP = LoadTexture("../assets/imgs/secondtilemap60.png");
+    SPRITES = LoadTexture("../assets/imgs/sprites.png");
     Font DEBUG_FONT;
     DEBUG_FONT = LoadFontEx("../assets/fonts/maple-mono/desktop/MapleMono[wght].ttf", 50, NULL, 0);
 
-    //read test
-    /*int buf[527];
-    ReadFileInt(collisionmapfile, &cmap_path[0], 527, &buf[0]);*/
+    int cmap[nb_tiles];
+    ReadFileInt(collisionmapfile, &cmap_path[0], nb_tiles, &cmap[0]);
 
-    //write test
-    /*int buf[527];
-    for (int i = 0; i<527; i++){
+
+    /*int buf[nb_tiles];
+    for (int i = 0; i<nb_tiles; i++){
         buf[i] = 1;
     }
-    WriteFileInt(collisionmapfile, &cmap_path[0], 527, &buf[0]);*/
+    buf[226] = 0;
+    WriteFileInt(collisionmapfile, &cmap_path[0], nb_tiles, &buf[0]);*/
 
-    int buf[527];
+    //int buf[527];
     //WriteFileInt(mapfile, &map_path[0], 527, buf);
-    ReadFileInt(mapfile, &map_path[0], 527, buf);
+    //ReadFileInt(mapfile, &map_path[0], 527, buf);
 
     //mettre en plein écran :3
     if(!IsWindowFullscreen()){
@@ -99,16 +111,12 @@ int main(){
     //foutre le nous ballons
 
     //la zone ou on va afficher des trucs 
-    Rectangle screenzone = (Rectangle){borders.border_thickness, borders.border_thickness, SCR_WIDTH-borders.border_thickness, SCR_HEIGHT-borders.border_thickness};
-    //origin qui sert à jsais pas frr
-    Vector2 origin = (Vector2){0, 0};
+    Rectangle screenzone = (Rectangle){borders.border_thickness, borders.border_thickness, SCR_WIDTH-(borders.border_thickness*2), SCR_HEIGHT-(borders.border_thickness)*2};
 
     //initialiser les carrés :3
     const float tile_side = screenzone.width / COLUMNS;
     Tile tiles[nb_tiles];
     RoamCreateTiles(screenzone, tiles, tile_side);
-    int collisionmap[ROWS*COLUMNS];
-    RoamInitCollisionMap(&collisionmap[0]);
 
     //impérativement utiliser après le initmap parce que sinon ça explose jsais pas frr
     InitBorders(&borders, SCR_WIDTH, SCR_HEIGHT);
@@ -118,8 +126,6 @@ int main(){
     float delta_time;
     int FPS;
     float speed = 500;
-    //int truc;
-    //int test;
 
 
     while(!WindowShouldClose()){
@@ -136,10 +142,11 @@ int main(){
         //InitBorders(&borders, SCR_WIDTH, SCR_HEIGHT);
 
         //RoamUpdRenderPlayer(player, &rplayer);
-        RoamUpdInputBorders(&player, &borders);
         RoamUpdPosBorders(&player, &borders, speed, delta_time, SCR_WIDTH, SCR_HEIGHT);
         RoamCalcTile(&player, border_thickness, tile_side);
         RoamGetNeighbourTiles(&player);
+        RoamUpdInput(&player, &borders, &cmap[0]);
+        RoamUpdSprite(&player);
 
         //mouse things
         player.mousepos = GetMousePosition();
@@ -155,24 +162,20 @@ int main(){
         RoamDrawBorders(&borders, myBlack);
 
         //afficher les tiles :3
-        for (int i = 0; i<nb_tiles-1; i++){
-            Rectangle texture_source = (Rectangle){(1 * tile_side), (0 * tile_side), tile_side, tile_side};
-            Rectangle texture_tile = (Rectangle){tiles[i].x, tiles[i].y, tiles[i].width, tiles[i].height};
-            DrawTexturePro(TILEMAP, texture_source, texture_tile, origin, 0.0f, WHITE); 
-        }
+        RoamDrawTiles(&tiles[0], TILEMAP);
 
         //afficher lipoticha :3
-        RoamDrawPlayer(player, RED);
+        RoamDrawPlayer(player, SPRITES);
 
         //afficher la souris
         DrawCircle(player.mousepos.x, player.mousepos.y, 30, otherBlue);
         DrawCircle(player.mousepos.x, player.mousepos.y, 10, BLUE);
 
         //afficher les tiles (debug)
-        /*for (int i = 0; i<nb_tiles-1; i++){
+        for (int i = 0; i<nb_tiles; i++){
             DrawRectangleLinesEx((Rectangle){tiles[i].x, tiles[i].y, tiles[i].width, tiles[i].height}, 1.5, RED);
-        }*/
-
+        }
+        DrawRectangleLinesEx(screenzone, 1.5, RED);
         //debugging
 
         //int test = 479;
@@ -180,7 +183,11 @@ int main(){
         DrawTextEx(DEBUG_FONT, TextFormat("FPS : %d", FPS), (Vector2){10, 10}, 50, 1, RED);
         DrawTextEx(DEBUG_FONT, TextFormat("DELTA_T : %lf", delta_time), (Vector2){10, 50}, 50, 1, RED);
         DrawTextEx(DEBUG_FONT, TextFormat("X : %f Y : %f", player.pos.x, player.pos.y), (Vector2){10, 100}, 50, 1, RED);
-        DrawTextEx(DEBUG_FONT, TextFormat("Tile X : %d Y : %d", player.tile_x, player.tile_y), (Vector2){10, 150}, 50, 1, RED);
+        DrawTextEx(DEBUG_FONT, TextFormat("Tile : %d X : %d Y : %d", player.tile, player.tile_x, player.tile_y), (Vector2){10, 150}, 50, 1, RED);
+        DrawTextEx(DEBUG_FONT, TextFormat("autre truc : %lf %lf %d", player.spritedir.x, player.spritedir.y, player.animnum), (Vector2){10, 250}, 50, 1, RED);
+        for (int i = 0; i<8; i++){
+            DrawTextEx(DEBUG_FONT, TextFormat("%d", player.neighbours[i]), (Vector2){10 * (10 * i), 200}, 50, 1, RED);
+        }
         //DrawTextEx(DEBUG_FONT, TextFormat("NBTILES : %d", ROWS), (Vector2){10, 200}, 50, 1, RED);
         //DrawRectangle(1800, 960, 60, 60, RED);
 
@@ -199,6 +206,7 @@ int main(){
     UnloadFont(DEBUG_FONT);
     UnloadTexture(BG_TEXTURE);
     UnloadTexture(TILEMAP);
+    UnloadTexture(SPRITES);
     UnloadTexture(GAME_TILEMAP);
     CloseWindow();
 
