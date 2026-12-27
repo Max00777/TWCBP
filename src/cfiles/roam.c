@@ -43,10 +43,21 @@ void RoamUpdInputBorders(Player *player, Border *borders){
 
 //update position (and check collisions)
 void RoamUpdPosBorders(Player *player, Border *borders, float speed, float delta_time, int SCR_WIDTH, int SCR_HEIGHT){
-        player->pos.x = (player->pos.x + delta_time * speed * player->direction.x) - (GetCollisionRec(player->rect, borders->rect[2]).width * (int)CheckCollisionRecs(player->rect, borders->rect[2])) + (GetCollisionRec(player->rect, borders->rect[0]).width * (int)CheckCollisionRecs(player->rect, borders->rect[0]));
-        player->pos.y = (player->pos.y + delta_time * speed * player->direction.y) - (GetCollisionRec(player->rect, borders->rect[3]).height * (int)CheckCollisionRecs(player->rect, borders->rect[3])) + (GetCollisionRec(player->rect, borders->rect[0]).height * (int)CheckCollisionRecs(player->rect, borders->rect[1]));
-        player->rect.x  = player->pos.x - player->rect.width/2;
-        player->rect.y = player->pos.y - player->rect.height/2;
+    player->pos.x = (player->pos.x + delta_time * speed * player->direction.x) - (GetCollisionRec(player->rect, borders->rect[2]).width * (int)CheckCollisionRecs(player->rect, borders->rect[2])) + (GetCollisionRec(player->rect, borders->rect[0]).width * (int)CheckCollisionRecs(player->rect, borders->rect[0]));
+    player->pos.y = (player->pos.y + delta_time * speed * player->direction.y) - (GetCollisionRec(player->rect, borders->rect[3]).height * (int)CheckCollisionRecs(player->rect, borders->rect[3])) + (GetCollisionRec(player->rect, borders->rect[0]).height * (int)CheckCollisionRecs(player->rect, borders->rect[1]));
+    player->rect.x  = player->pos.x - player->rect.width/2;
+    player->rect.y = player->pos.y - player->rect.height/2;
+
+    /*player->pos.x = (int)player->pos.x;
+    player->pos.y = (int)player->pos.y;
+    player->rect.x = (int)player->rect.x;
+    player->rect.y = (int)player->rect.y;*/
+}
+
+void RoamCalcTile(Player *player, Border borders, Tile tiles){
+    player->tile_x = (int)((player->pos.x - borders.border_thickness) / tiles.width);
+    player->tile_y = (int)((player->pos.y - borders.border_thickness) / tiles.width);
+    player->tile = (int)(player->tile_y * (COLUMNS-1) + player->tile_x);
 }
 
 //drawing functions

@@ -16,6 +16,9 @@ typedef struct {
     bool exists;
     bool inmenu;
     Rectangle rect;
+    int tile_x;
+    int tile_y;
+    int tile;
 }Player;
 
 typedef struct {
@@ -28,10 +31,11 @@ typedef struct {
 
 void RoamCreateTiles(Rectangle tilezone, Tile tiles[], int tile_side);
 void RoamInitCollisionMap(int *map);
-
 void RoamInitPlayer(Player *player, int SCR_WIDTH, int SCR_HEIGHT);
+
 void RoamUpdInputBorders(Player *player, Border *borders);
 void RoamUpdPosBorders(Player *player, Border *borders, float speed, float delta_time, int SCR_WIDTH, int SCR_HEIGHT);
+void RoamCalcTile(Player *player, Border borders, Tile tiles);
 
 //drawing functions
 void RoamDrawBorders(Border *borders, Color color);

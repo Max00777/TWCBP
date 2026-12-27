@@ -129,6 +129,7 @@ int main(){
 
         RoamUpdInputBorders(&player, &borders);
         RoamUpdPosBorders(&player, &borders, speed, delta_time, SCR_WIDTH, SCR_HEIGHT);
+        RoamCalcTile(&player, borders, tiles[0]);
 
         //mouse things
         player.mousepos = GetMousePosition();
@@ -169,7 +170,7 @@ int main(){
         DrawTextEx(DEBUG_FONT, TextFormat("FPS : %d", FPS), (Vector2){10, 10}, 50, 1, RED);
         DrawTextEx(DEBUG_FONT, TextFormat("DELTA_T : %lf", delta_time), (Vector2){10, 50}, 50, 1, RED);
         DrawTextEx(DEBUG_FONT, TextFormat("X : %f Y : %f", player.pos.x, player.pos.y), (Vector2){10, 100}, 50, 1, RED);
-        //DrawTextEx(DEBUG_FONT, TextFormat("Tile %d X : %lf Y : %lf WIDTH : %lf HEIGHT : %lf", test, tiles[test].x, tiles[test].y, tiles[test].width, tiles[test].height), (Vector2){10, 150}, 50, 1, RED);
+        DrawTextEx(DEBUG_FONT, TextFormat("Tile %d X : %d Y : %d", player.tile, player.tile_x, player.tile_y), (Vector2){10, 150}, 50, 1, RED);
         //DrawTextEx(DEBUG_FONT, TextFormat("NBTILES : %d", ROWS), (Vector2){10, 200}, 50, 1, RED);
         //DrawRectangle(1800, 960, 60, 60, RED);
 
