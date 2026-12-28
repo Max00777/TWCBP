@@ -4,11 +4,11 @@ ____TODO:________________________________________
 
 add main gameplay mechanic...
 
-fix collisions
+DONE fix collisions
 
 make animation system for the player
 
-make the map file useful (draw tiles accordingly)
+DONE make the map file useful (draw tiles accordingly)
 
 make a fucking menu 
 

@@ -77,16 +77,16 @@ int main(){
 
     /*int buf[nb_tiles];
     for (int i = 0; i<nb_tiles; i++){
-        buf[i] = 1;
+        buf[i] = 0;
     }
-    buf[226] = 0;
+    buf[226] = 1;
     WriteFileInt(collisionmapfile, &cmap_path[0], nb_tiles, &buf[0]);*/
 
     /*int buf[nb_tiles];
     for (int i = 0; i<nb_tiles; i++){
         buf[i] = 1;
     }
-    buf[200] = 2;
+    buf[226] = 2;
     WriteFileInt(mapfile, &map_path[0], nb_tiles, buf);*/
     int map[nb_tiles];
     ReadFileInt(mapfile, &map_path[0], nb_tiles, map);
@@ -150,7 +150,7 @@ int main(){
         RoamUpdPosBorders(&player, &borders, speed, delta_time, SCR_WIDTH, SCR_HEIGHT);
         RoamCalcTile(&player, border_thickness, tile_side);
         RoamGetNeighbourTiles(&player);
-        RoamUpdInput(&player, &borders, &cmap[0]);
+        RoamUpdInput(&player, &borders, &tiles[0],&cmap[0]);
         RoamUpdSprite(&player);
 
         //mouse things
@@ -189,7 +189,6 @@ int main(){
         DrawTextEx(DEBUG_FONT, TextFormat("DELTA_T : %lf", delta_time), (Vector2){10, 50}, 50, 1, RED);
         DrawTextEx(DEBUG_FONT, TextFormat("X : %f Y : %f", player.pos.x, player.pos.y), (Vector2){10, 100}, 50, 1, RED);
         DrawTextEx(DEBUG_FONT, TextFormat("Tile : %d X : %d Y : %d", player.tile, player.tile_x, player.tile_y), (Vector2){10, 150}, 50, 1, RED);
-        DrawTextEx(DEBUG_FONT, TextFormat("autre truc : %lf %lf %d", player.spritedir.x, player.spritedir.y, player.animnum), (Vector2){10, 250}, 50, 1, RED);
         for (int i = 0; i<8; i++){
             DrawTextEx(DEBUG_FONT, TextFormat("%d", player.neighbours[i]), (Vector2){10 * (10 * i), 200}, 50, 1, RED);
         }

@@ -41,7 +41,7 @@ void RoamInitCollisionMap(int *map);
 void RoamInitPlayer(Player *player, int SCR_WIDTH, int SCR_HEIGHT);
 
 //void RoamUpdRenderPlayer(Player player, RenderPlayer *rplayer);
-void RoamUpdInput(Player *player, Border *borders, int *cmap);
+void RoamUpdInput(Player *player, Border *borders, Tile *tiles, int *cmap);
 void RoamUpdPosBorders(Player *player, Border *borders, float speed, float delta_time, int SCR_WIDTH, int SCR_HEIGHT);
 void RoamCalcTile(Player *player, float border_thickness, float tile_side);
 void RoamGetNeighbourTiles(Player *player);

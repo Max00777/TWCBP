@@ -38,11 +38,22 @@ void RoamInitPlayer(Player *player, int SCR_WIDTH, int SCR_HEIGHT){
 }
 
 //update input
-void RoamUpdInput(Player *player, Border *borders, int *cmap){
-        player->direction.x = ((int)IsKeyDown(KEY_RIGHT) * (int)!(CheckCollisionRecs(player->rect, borders->rect[2])) * cmap[player->neighbours[4]]) - ((int)IsKeyDown(KEY_LEFT) * (int)!(CheckCollisionRecs(player->rect, borders->rect[0])) * cmap[player->neighbours[3]]);
-        player->direction.y = ((int)IsKeyDown(KEY_DOWN) * (int)!(CheckCollisionRecs(player->rect, borders->rect[3])) * cmap[player->neighbours[6]]) - ((int)IsKeyDown(KEY_UP)* (int)!(CheckCollisionRecs(player->rect, borders->rect[1])) * cmap[player->neighbours[1]]);
+void RoamUpdInput(Player *player, Border *borders, Tile *tiles, int *cmap){
+        Rectangle truc[8];
+        for (int i = 0; i<8; i++){ 
+            truc[i] = (Rectangle){tiles[player->neighbours[i]].x, tiles[player->neighbours[i]].y, tiles[player->neighbours[i]].width, tiles[player->neighbours[i]].height};
+        }
+
+        player->direction.x = ((int)IsKeyDown(KEY_RIGHT) * (int)!(CheckCollisionRecs(player->rect, borders->rect[2])) * (1 - ((int)(CheckCollisionRecs(player->rect, truc[4])) * cmap[player->neighbours[4]]))
+        - ((int)IsKeyDown(KEY_LEFT) * (1 - ((int)(CheckCollisionRecs(player->rect, truc[3])) * cmap[player->neighbours[3]]))));
+
+        player->direction.y = ((int)IsKeyDown(KEY_DOWN) * (int)!(CheckCollisionRecs(player->rect, borders->rect[3])) * (1 - ((int)(CheckCollisionRecs(player->rect, truc[6])) * cmap[player->neighbours[6]])))
+        - ((int)IsKeyDown(KEY_UP)* (int)!(CheckCollisionRecs(player->rect, borders->rect[1])) * (1 - ((int)(CheckCollisionRecs(player->rect, truc[1])) * cmap[player->neighbours[1]])));
+        
         player->direction = Vector2Normalize(player->direction);
 }
+
+//* (int)!(CheckCollisionRecs(player->rect, borders->rect[0]))
 
 void RoamUpdSprite(Player *player){
     player->spritedir = (Vector2){farzer(player->direction.x), farzer(player->direction.y)};
