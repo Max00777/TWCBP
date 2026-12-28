@@ -44,8 +44,8 @@ int main(){
 
     FILE *collisionmapfile;
     char cmap_path[] = "../data/roam/collisionmap.dat";
-    // FILE *mapfile;
-    // char map_path[] = "../data/roam/map.dat";
+    FILE *mapfile;
+    char map_path[] = "../data/roam/map.dat";
 
     //initialiser fenetre
     InitWindow(screen_width, screen_height, "test");
@@ -82,9 +82,14 @@ int main(){
     buf[226] = 0;
     WriteFileInt(collisionmapfile, &cmap_path[0], nb_tiles, &buf[0]);*/
 
-    //int buf[527];
-    //WriteFileInt(mapfile, &map_path[0], 527, buf);
-    //ReadFileInt(mapfile, &map_path[0], 527, buf);
+    /*int buf[nb_tiles];
+    for (int i = 0; i<nb_tiles; i++){
+        buf[i] = 1;
+    }
+    buf[200] = 2;
+    WriteFileInt(mapfile, &map_path[0], nb_tiles, buf);*/
+    int map[nb_tiles];
+    ReadFileInt(mapfile, &map_path[0], nb_tiles, map);
 
     //mettre en plein écran :3
     if(!IsWindowFullscreen()){
@@ -162,7 +167,7 @@ int main(){
         RoamDrawBorders(&borders, myBlack);
 
         //afficher les tiles :3
-        RoamDrawTiles(&tiles[0], TILEMAP);
+        RoamDrawTiles(&tiles[0], TILEMAP, &map[0]);
 
         //afficher lipoticha :3
         RoamDrawPlayer(player, SPRITES);

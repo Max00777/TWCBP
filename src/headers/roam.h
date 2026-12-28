@@ -50,7 +50,7 @@ void RoamUpdSprite(Player *player);
 //drawing functions
 void RoamDrawBorders(Border *borders, Color color);
 void RoamDrawPlayer(Player player, Texture2D sprites);
-void RoamDrawTiles(Tile *tiles, Texture2D TILEMAP);
+void RoamDrawTiles(Tile *tiles, Texture2D TILEMAP, int *map);
 
 void RoamClosePlayer(Player *player);
 

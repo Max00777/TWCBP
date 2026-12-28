@@ -109,11 +109,19 @@ void RoamDrawPlayer(Player player, Texture2D sprites){
     DrawPixelV(player.pos, WHITE);
 }
 
-void RoamDrawTiles(Tile *tiles, Texture2D TILEMAP){
+void RoamDrawTiles(Tile *tiles, Texture2D TILEMAP, int *map){
     //origin qui sert à jsais pas frr
     Vector2 origin = (Vector2){0, 0};
+
+    int width = 60;
+
+    int x;
+    int y;
+
     for (int i = 0; i<nb_tiles; i++){
-        Rectangle texture_source = (Rectangle){(1 * tiles[i].width), (0 * tiles[i].width), tiles[i].width, tiles[i].width};
+        x = map[i] % width;
+        y = map[i] / width;
+        Rectangle texture_source = (Rectangle){(x * tiles[i].width), (y * tiles[i].width), tiles[i].width, tiles[i].width};
         Rectangle texture_tile = (Rectangle){tiles[i].x, tiles[i].y, tiles[i].width, tiles[i].height};
         DrawTexturePro(TILEMAP, texture_source, texture_tile, origin, 0.0f, WHITE); 
     }
