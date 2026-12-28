@@ -5,6 +5,7 @@ ____TODO:________________________________________
 add main gameplay mechanic...
 
 DONE fix collisions
+fix collisions again
 
 make animation system for the player
 

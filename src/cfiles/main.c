@@ -47,6 +47,10 @@ int main(){
     FILE *mapfile;
     char map_path[] = "../data/roam/map.dat";
 
+    Music theme;
+    theme.looping = true;
+    char theme_path[] = "../assets/music/jsp.wav";
+
     //initialiser fenetre
     InitWindow(screen_width, screen_height, "test");
     SetTargetFPS(60);
@@ -61,6 +65,9 @@ int main(){
         return -1;
     }
 
+    //charger musique
+    theme = LoadMusicStream(theme_path);
+
     //charger des textures (c'est pas comme ça qu'on va faire mais pg)
     Texture2D BG_TEXTURE;
     Texture2D TILEMAP;
@@ -71,7 +78,7 @@ int main(){
     Font DEBUG_FONT;
     DEBUG_FONT = LoadFontEx("../assets/fonts/maple-mono/desktop/MapleMono[wght].ttf", 50, NULL, 0);
 
-    int cmap[nb_tiles];
+    int *cmap = malloc(nb_tiles * sizeof(int));
     ReadFileInt(collisionmapfile, &cmap_path[0], nb_tiles, &cmap[0]);
 
 
@@ -88,7 +95,7 @@ int main(){
     }
     buf[226] = 2;
     WriteFileInt(mapfile, &map_path[0], nb_tiles, buf);*/
-    int map[nb_tiles];
+    int *map = malloc(nb_tiles * sizeof(int));
     ReadFileInt(mapfile, &map_path[0], nb_tiles, map);
 
     //mettre en plein écran :3
@@ -120,7 +127,7 @@ int main(){
 
     //initialiser les carrés :3
     const float tile_side = screenzone.width / COLUMNS;
-    Tile tiles[nb_tiles];
+    Tile *tiles = malloc(nb_tiles * sizeof(Tile));
     RoamCreateTiles(screenzone, tiles, tile_side);
 
     //impérativement utiliser après le initmap parce que sinon ça explose jsais pas frr
@@ -132,6 +139,7 @@ int main(){
     int FPS;
     float speed = 500;
 
+    PlayMusicStream(theme); 
 
     while(!WindowShouldClose()){
 
@@ -144,10 +152,10 @@ int main(){
         SCR_WIDTH = GetScreenWidth();
         SCR_HEIGHT = GetScreenHeight();
 
-        //InitBorders(&borders, SCR_WIDTH, SCR_HEIGHT);
+        UpdateMusicStream(theme);
 
         //RoamUpdRenderPlayer(player, &rplayer);
-        RoamUpdPosBorders(&player, &borders, speed, delta_time, SCR_WIDTH, SCR_HEIGHT);
+        RoamUpdPosBorders(&player, &borders, speed, delta_time, &map[0], &tiles[0]);
         RoamCalcTile(&player, border_thickness, tile_side);
         RoamGetNeighbourTiles(&player);
         RoamUpdInput(&player, &borders, &tiles[0],&cmap[0]);
@@ -201,9 +209,14 @@ int main(){
     //free les trucs alloués
     UndoBorders(&borders);
     RoamClosePlayer(&player);
+    free(tiles);
+    free(map);
+    free(cmap);
 
+    
     //fermer l'audio
     SetMasterVolume(0.0f);
+    UnloadMusicStream(theme);
     CloseAudioDevice();
 
     //décharger les textures, fermer la fenètre

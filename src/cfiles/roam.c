@@ -61,11 +61,26 @@ void RoamUpdSprite(Player *player){
 }
 
 //update position (and check collisions)
-void RoamUpdPosBorders(Player *player, Border *borders, float speed, float delta_time, int SCR_WIDTH, int SCR_HEIGHT){
+void RoamUpdPosBorders(Player *player, Border *borders, float speed, float delta_time, int *cmap, Tile *tiles){
+    Rectangle *truc = malloc(8 * sizeof(Rectangle));
+    for (int i = 0; i<8; i++){ 
+        truc[i] = (Rectangle){tiles[player->neighbours[i]].x, tiles[player->neighbours[i]].y, tiles[player->neighbours[i]].width, tiles[player->neighbours[i]].height};
+    }
+
+    /*Rectangle *cols;
+    cols = malloc(4 * sizeof(Rectangle));
+    for (int i = 0; i<4; i++){
+        cols[i] = GetCollisionRec(player->rect, truc[i]);
+    }*/
+    
+
     player->pos.x = (player->pos.x + delta_time * speed * player->direction.x) - (GetCollisionRec(player->rect, borders->rect[2]).width * (int)CheckCollisionRecs(player->rect, borders->rect[2])) + (GetCollisionRec(player->rect, borders->rect[0]).width * (int)CheckCollisionRecs(player->rect, borders->rect[0]));
     player->pos.y = (player->pos.y + delta_time * speed * player->direction.y) - (GetCollisionRec(player->rect, borders->rect[3]).height * (int)CheckCollisionRecs(player->rect, borders->rect[3])) + (GetCollisionRec(player->rect, borders->rect[0]).height * (int)CheckCollisionRecs(player->rect, borders->rect[1]));
     player->rect.x  = player->pos.x - player->rect.width/2;
     player->rect.y = player->pos.y - player->rect.height/2;
+
+    free(truc);
+    //free(cols);
 
     /*player->pos.x = (int)player->pos.x;
     player->pos.y = (int)player->pos.y;
