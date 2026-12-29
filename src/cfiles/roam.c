@@ -35,6 +35,7 @@ void RoamInitPlayer(Player *player, int SCR_WIDTH, int SCR_HEIGHT){
     player->spritedir = (Vector2){0,0};
     player->rect = (Rectangle){player->pos.x - 30, player->pos.y - 30, 60, 60};
     player->neighbours = malloc(8 * sizeof(int));
+    player->speed = 500;
 }
 
 //update input
@@ -61,26 +62,34 @@ void RoamUpdSprite(Player *player){
 }
 
 //update position (and check collisions)
-void RoamUpdPosBorders(Player *player, Border *borders, float speed, float delta_time, int *cmap, Tile *tiles){
-    Rectangle *truc = malloc(8 * sizeof(Rectangle));
-    for (int i = 0; i<8; i++){ 
-        truc[i] = (Rectangle){tiles[player->neighbours[i]].x, tiles[player->neighbours[i]].y, tiles[player->neighbours[i]].width, tiles[player->neighbours[i]].height};
-    }
+void RoamUpdPosBorders(Player *player, Border *borders, float delta_time, int *cmap, Tile *tiles){
+    //Rectangle none = (Rectangle){0, 0, 0, 0};
+    
+    //Rectangle truc[8];
 
-    /*Rectangle *cols;
-    cols = malloc(4 * sizeof(Rectangle));
-    for (int i = 0; i<4; i++){
-        cols[i] = GetCollisionRec(player->rect, truc[i]);
-    }*/
+    /*truc[0] = (Rectangle){tiles[player->neighbours[0]].x, tiles[player->neighbours[0]].y, tiles[player->neighbours[0]].width, tiles[player->neighbours[0]].height};
+    truc[1] = (Rectangle){tiles[player->neighbours[1]].x, tiles[player->neighbours[1]].y, tiles[player->neighbours[1]].width, tiles[player->neighbours[1]].height};
+    truc[2] = (Rectangle){tiles[player->neighbours[2]].x, tiles[player->neighbours[2]].y, tiles[player->neighbours[2]].width, tiles[player->neighbours[2]].height};
+    truc[3] = (Rectangle){tiles[player->neighbours[3]].x, tiles[player->neighbours[3]].y, tiles[player->neighbours[3]].width, tiles[player->neighbours[3]].height};
+    truc[4] = (Rectangle){tiles[player->neighbours[4]].x, tiles[player->neighbours[4]].y, tiles[player->neighbours[4]].width, tiles[player->neighbours[4]].height};
+    truc[5] = (Rectangle){tiles[player->neighbours[5]].x, tiles[player->neighbours[5]].y, tiles[player->neighbours[5]].width, tiles[player->neighbours[5]].height};
+    truc[6] = (Rectangle){tiles[player->neighbours[6]].x, tiles[player->neighbours[6]].y, tiles[player->neighbours[6]].width, tiles[player->neighbours[6]].height};
+    truc[7] = (Rectangle){tiles[player->neighbours[7]].x, tiles[player->neighbours[7]].y, tiles[player->neighbours[7]].width, tiles[player->neighbours[7]].height};*/
     
 
-    player->pos.x = (player->pos.x + delta_time * speed * player->direction.x) - (GetCollisionRec(player->rect, borders->rect[2]).width * (int)CheckCollisionRecs(player->rect, borders->rect[2])) + (GetCollisionRec(player->rect, borders->rect[0]).width * (int)CheckCollisionRecs(player->rect, borders->rect[0]));
-    player->pos.y = (player->pos.y + delta_time * speed * player->direction.y) - (GetCollisionRec(player->rect, borders->rect[3]).height * (int)CheckCollisionRecs(player->rect, borders->rect[3])) + (GetCollisionRec(player->rect, borders->rect[0]).height * (int)CheckCollisionRecs(player->rect, borders->rect[1]));
+    //Vector2 cols[4];
+    //cols[0] = (Vector2){GetCollisionRec(player->rect, truc[1]).width, GetCollisionRec(player->rect, truc[1]).height};
+    /*cols[1] = (Rectangle)GetCollisionRec(player->rect, truc[3]);
+    cols[2] = (Rectangle)GetCollisionRec(player->rect, truc[4]);
+    cols[3] = (Rectangle)GetCollisionRec(player->rect, truc[6]);*/
+    
+
+    player->pos.x = (player->pos.x + delta_time * player->speed * player->direction.x) - (GetCollisionRec(player->rect, borders->rect[2]).width * (int)CheckCollisionRecs(player->rect, borders->rect[2])) + (GetCollisionRec(player->rect, borders->rect[0]).width * (int)CheckCollisionRecs(player->rect, borders->rect[0]));
+    player->pos.y = (player->pos.y + delta_time * player->speed * player->direction.y) - (GetCollisionRec(player->rect, borders->rect[3]).height * (int)CheckCollisionRecs(player->rect, borders->rect[3])) + (GetCollisionRec(player->rect, borders->rect[0]).height * (int)CheckCollisionRecs(player->rect, borders->rect[1]));
     player->rect.x  = player->pos.x - player->rect.width/2;
     player->rect.y = player->pos.y - player->rect.height/2;
 
-    free(truc);
-    //free(cols);
+    //printf("%lf %lf %lf %lf \n", tiles[player->neighbours[1]].x, tiles[player->neighbours[1]].y, tiles[player->neighbours[1]].width, tiles[player->neighbours[1]].height);
 
     /*player->pos.x = (int)player->pos.x;
     player->pos.y = (int)player->pos.y;

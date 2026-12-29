@@ -26,3 +26,17 @@ void WriteFileInt(FILE *file, char *path, int size, int *buf){
 
     fclose(file);
 }
+
+    /*int buf[nb_tiles];
+    for (int i = 0; i<nb_tiles; i++){
+        buf[i] = 0;
+    }
+    buf[226] = 1;
+    WriteFileInt(collisionmapfile, &cmap_path[0], nb_tiles, &buf[0]);*/
+
+    /*int buf[nb_tiles];
+    for (int i = 0; i<nb_tiles; i++){
+        buf[i] = 1;
+    }
+    buf[226] = 2;
+    WriteFileInt(mapfile, &map_path[0], nb_tiles, buf);*/

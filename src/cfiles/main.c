@@ -3,6 +3,7 @@
 #include "raygui.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 #include "main.h"
 #include "roam.h"
 #include "game.h"
@@ -69,32 +70,16 @@ int main(){
     theme = LoadMusicStream(theme_path);
 
     //charger des textures (c'est pas comme ça qu'on va faire mais pg)
-    Texture2D BG_TEXTURE;
     Texture2D TILEMAP;
     Texture2D SPRITES;
-    BG_TEXTURE = LoadTexture("../assets/imgs/REALBG.png");
-    TILEMAP = LoadTexture("../assets/imgs/secondtilemap60.png");
-    SPRITES = LoadTexture("../assets/imgs/sprites.png");
+    TILEMAP = LoadTexture("../assets/imgs/roam/secondtilemap60.png");
+    SPRITES = LoadTexture("../assets/imgs/roam/sprites.png");
     Font DEBUG_FONT;
     DEBUG_FONT = LoadFontEx("../assets/fonts/maple-mono/desktop/MapleMono[wght].ttf", 50, NULL, 0);
 
     int *cmap = malloc(nb_tiles * sizeof(int));
     ReadFileInt(collisionmapfile, &cmap_path[0], nb_tiles, &cmap[0]);
 
-
-    /*int buf[nb_tiles];
-    for (int i = 0; i<nb_tiles; i++){
-        buf[i] = 0;
-    }
-    buf[226] = 1;
-    WriteFileInt(collisionmapfile, &cmap_path[0], nb_tiles, &buf[0]);*/
-
-    /*int buf[nb_tiles];
-    for (int i = 0; i<nb_tiles; i++){
-        buf[i] = 1;
-    }
-    buf[226] = 2;
-    WriteFileInt(mapfile, &map_path[0], nb_tiles, buf);*/
     int *map = malloc(nb_tiles * sizeof(int));
     ReadFileInt(mapfile, &map_path[0], nb_tiles, map);
 
@@ -112,9 +97,7 @@ int main(){
 
     //initialiser le joueur
     Player player;
-    //RenderPlayer rplayer;
     RoamInitPlayer(&player, SCR_WIDTH, SCR_HEIGHT);
-    //RoamUpdRenderPlayer(player, &rplayer);
 
     //initialiser les map borders
     Border borders;
@@ -134,14 +117,18 @@ int main(){
     InitBorders(&borders, SCR_WIDTH, SCR_HEIGHT);
     const float border_thickness = borders.border_thickness;
 
+    //_____________game init stuff__________________
+    Ingredient ingredients[16];
+    GameInitIngredients(&ingredients[0], screenzone);
+
     //truc de fps et tout là
     float delta_time;
     int FPS;
-    float speed = 500;
 
     PlayMusicStream(theme); 
 
     while(!WindowShouldClose()){
+        SetRandomSeed(time(NULL));
 
         HideCursor();
         
@@ -155,11 +142,13 @@ int main(){
         UpdateMusicStream(theme);
 
         //RoamUpdRenderPlayer(player, &rplayer);
-        RoamUpdPosBorders(&player, &borders, speed, delta_time, &map[0], &tiles[0]);
+        RoamUpdPosBorders(&player, &borders, delta_time, &map[0], &tiles[0]);
         RoamCalcTile(&player, border_thickness, tile_side);
         RoamGetNeighbourTiles(&player);
-        RoamUpdInput(&player, &borders, &tiles[0],&cmap[0]);
+        RoamUpdInput(&player, &borders, &tiles[0], &cmap[0]);
         RoamUpdSprite(&player);
+
+        GameUpdIngredients(ingredients, delta_time, screenzone);
 
         //mouse things
         player.mousepos = GetMousePosition();
@@ -169,7 +158,6 @@ int main(){
 
         //aficher le fond
         ClearBackground(myBlue);
-        DrawTexturePro(BG_TEXTURE, (Rectangle){0, 0, BG_TEXTURE.width, BG_TEXTURE.height}, (Rectangle){0, 0, GetScreenWidth(), GetScreenHeight()}, (Vector2){0, 0}, 0.0f, WHITE); 
 
         //afficher les limites de la map :3
         RoamDrawBorders(&borders, myBlack);
@@ -180,15 +168,17 @@ int main(){
         //afficher lipoticha :3
         RoamDrawPlayer(player, SPRITES);
 
+        GameDrawIngredients(&ingredients[0], screenzone);
+
         //afficher la souris
         DrawCircle(player.mousepos.x, player.mousepos.y, 30, otherBlue);
         DrawCircle(player.mousepos.x, player.mousepos.y, 10, BLUE);
 
         //afficher les tiles (debug)
-        for (int i = 0; i<nb_tiles; i++){
+        /*for (int i = 0; i<nb_tiles; i++){
             DrawRectangleLinesEx((Rectangle){tiles[i].x, tiles[i].y, tiles[i].width, tiles[i].height}, 1.5, RED);
         }
-        DrawRectangleLinesEx(screenzone, 1.5, RED);
+        DrawRectangleLinesEx(screenzone, 1.5, RED);*/
         //debugging
 
         //int test = 479;
@@ -200,8 +190,6 @@ int main(){
         for (int i = 0; i<8; i++){
             DrawTextEx(DEBUG_FONT, TextFormat("%d", player.neighbours[i]), (Vector2){10 * (10 * i), 200}, 50, 1, RED);
         }
-        //DrawTextEx(DEBUG_FONT, TextFormat("NBTILES : %d", ROWS), (Vector2){10, 200}, 50, 1, RED);
-        //DrawRectangle(1800, 960, 60, 60, RED);
 
         EndDrawing();
     }
@@ -221,10 +209,9 @@ int main(){
 
     //décharger les textures, fermer la fenètre
     UnloadFont(DEBUG_FONT);
-    UnloadTexture(BG_TEXTURE);
     UnloadTexture(TILEMAP);
     UnloadTexture(SPRITES);
-    UnloadTexture(GAME_TILEMAP);
+    //UnloadTexture(GAME_TILEMAP);
     CloseWindow();
 
     return 0;

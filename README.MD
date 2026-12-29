@@ -5,7 +5,9 @@ ____TODO:________________________________________
 add main gameplay mechanic...
 
 DONE fix collisions
+
 fix collisions again
+foutre le nous ballons pas le temps
 
 make animation system for the player
 
