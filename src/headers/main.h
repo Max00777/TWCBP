@@ -9,6 +9,16 @@ typedef struct {
     Rectangle *rect;
 }Border;
 
+typedef struct {
+    float max_speed;
+    float probability;
+    float volume;
+    int score;
+    int lives;
+} MyContext;
+
+void MainInitContext(MyContext *context);
+
 void InitBorders(Border *borders, int SCR_WIDTH, int SCR_HEIGHT);
 float farzer(float value);
 

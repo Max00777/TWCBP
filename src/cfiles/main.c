@@ -1,6 +1,6 @@
 #include <raylib.h>
 #include <raymath.h>
-#include "raygui.h"
+#define RAYGUI_IMPLEMENTATION
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
@@ -8,6 +8,7 @@
 #include "roam.h"
 #include "game.h"
 #include "data.h"
+#include "gui.h"
 
 void InitBorders(Border *borders, int SCR_WIDTH, int SCR_HEIGHT){
     borders->rect = malloc(4 * sizeof(Rectangle));
@@ -15,6 +16,13 @@ void InitBorders(Border *borders, int SCR_WIDTH, int SCR_HEIGHT){
     borders->rect[1] = (Rectangle){0, 0, SCR_WIDTH, borders->border_thickness};                                       //haut
     borders->rect[2]  = (Rectangle){SCR_WIDTH-borders->border_thickness, 0, borders->border_thickness, SCR_HEIGHT};    //droite
     borders->rect[3] = (Rectangle){0, SCR_HEIGHT-borders->border_thickness, SCR_WIDTH, borders->border_thickness};     //bas
+}
+
+void MainInitContext(MyContext *context){
+        context->max_speed = 500;
+        context->probability = 8;
+        context->volume = 100;
+        context->lives = 9;
 }
 
 float farzer(float value){
@@ -32,11 +40,15 @@ void UndoBorders(Border *borders){
 }
 
 int main(){
+
+    int togglegame = 0;
+    int closeclicked = 0;
+
     //couleurs :3
-    Color myBlue = {100, 150, 255, 255};
-    Color otherBlue = {100, 150, 255, 150};
-    Color myBlack = {20, 15, 45, 255};
-    Color otherBlack = {0, 0, 0, 200};
+    Color myBlue = (Color){100, 150, 255, 255};
+    Color otherBlue = (Color){100, 150, 255, 150};
+    Color myBlack = (Color){20, 15, 45, 255};
+    Color otherBlack = (Color){0, 0, 0, 200};
 
     //tailles d'écran
     const int currentm = GetCurrentMonitor();
@@ -60,7 +72,7 @@ int main(){
     //initialiser le son :3
     InitAudioDevice();
     if (IsAudioDeviceReady()){
-        SetMasterVolume(1.0f);
+        SetMasterVolume(5.0f);
     } else {
         printf("ERROR : Audio device not ready");
         return -1;
@@ -118,17 +130,20 @@ int main(){
     const float border_thickness = borders.border_thickness;
 
     //_____________game init stuff__________________
+    MyContext gamecontext;
+    MainInitContext(&gamecontext);
+
     Ingredient ingredients[16];
-    GameInitIngredients(&ingredients[0], screenzone);
+    GameInitIngredients(&ingredients[0], screenzone, gamecontext);
 
     //truc de fps et tout là
     float delta_time;
     int FPS;
 
     PlayMusicStream(theme); 
+    SetRandomSeed(time(NULL));
 
     while(!WindowShouldClose()){
-        SetRandomSeed(time(NULL));
 
         HideCursor();
         
@@ -148,10 +163,140 @@ int main(){
         RoamUpdInput(&player, &borders, &tiles[0], &cmap[0]);
         RoamUpdSprite(&player);
 
-        GameUpdIngredients(ingredients, delta_time, screenzone);
-
         //mouse things
         player.mousepos = GetMousePosition();
+
+
+        //menu loop
+        while (IsKeyDown(KEY_ESCAPE)){
+            GuiDrawMenu(borders, myBlue, myBlack, &gamecontext, DEBUG_FONT, &closeclicked);
+
+            UpdateMusicStream(theme);
+            SetMasterVolume(gamecontext.volume);
+
+            if(closeclicked != 0){
+                    //free les trucs alloués
+                    UndoBorders(&borders);
+                    RoamClosePlayer(&player);
+                    free(tiles);
+                    free(map);
+                    free(cmap);
+
+
+                    //fermer l'audio
+                    SetMasterVolume(0.0f);
+                    UnloadMusicStream(theme);
+                    CloseAudioDevice();
+
+                    //décharger les textures, fermer la fenètre
+                    UnloadFont(DEBUG_FONT);
+                    UnloadTexture(TILEMAP);
+                    UnloadTexture(SPRITES);
+                    //UnloadTexture(GAME_TILEMAP);
+                    CloseWindow();
+
+                    return 0;
+                }
+        }
+
+        if (togglegame == 0 && IsKeyPressed(KEY_E)){
+            togglegame = 1;
+        }
+
+        //game game loop
+        while (togglegame != 0 && !IsKeyPressed(KEY_E)){
+
+            delta_time = GetFrameTime();
+
+            player.mousepos = GetMousePosition();
+
+            GameUpdIngredients(ingredients, delta_time, screenzone, &gamecontext);
+            GameUpdClick(ingredients, screenzone, &gamecontext);
+
+            BeginDrawing();
+
+            ClearBackground(myBlue);
+            RoamDrawBorders(&borders, myBlack);
+
+            DrawCircle(player.mousepos.x, player.mousepos.y, 30, otherBlue);
+            DrawCircle(player.mousepos.x, player.mousepos.y, 10, BLUE);
+
+
+            GameDrawIngredients(&ingredients[0], screenzone, gamecontext);
+
+            EndDrawing();
+
+            UpdateMusicStream(theme);
+
+            while (IsKeyDown(KEY_ESCAPE)){
+                GuiDrawMenu(borders, myBlue, myBlack, &gamecontext, DEBUG_FONT, &closeclicked);
+
+                UpdateMusicStream(theme);
+                SetMasterVolume(gamecontext.volume);
+
+                if(closeclicked != 0){
+                    //free les trucs alloués
+                    UndoBorders(&borders);
+                    RoamClosePlayer(&player);
+                    free(tiles);
+                    free(map);
+                    free(cmap);
+
+
+                    //fermer l'audio
+                    SetMasterVolume(0.0f);
+                    UnloadMusicStream(theme);
+                    CloseAudioDevice();
+
+                    //décharger les textures, fermer la fenètre
+                    UnloadFont(DEBUG_FONT);
+                    UnloadTexture(TILEMAP);
+                    UnloadTexture(SPRITES);
+                    //UnloadTexture(GAME_TILEMAP);
+                    CloseWindow();
+
+                    return 0;
+                }
+            }
+
+            if (IsKeyPressed(KEY_E)){
+                togglegame = 0;
+            }
+
+            FPS = GetFPS();
+            DrawTextEx(DEBUG_FONT, TextFormat("FPS : %d", FPS), (Vector2){10, 10}, 50, 1, RED);
+            DrawTextEx(DEBUG_FONT, TextFormat("DELTA_T : %lf", delta_time), (Vector2){10, 50}, 50, 1, RED);
+            DrawTextEx(DEBUG_FONT, TextFormat("X : %f Y : %f", player.pos.x, player.pos.y), (Vector2){10, 100}, 50, 1, RED);
+            DrawTextEx(DEBUG_FONT, TextFormat("Tile : %d X : %d Y : %d", player.tile, player.tile_x, player.tile_y), (Vector2){10, 150}, 50, 1, RED);
+            DrawTextEx(DEBUG_FONT, TextFormat("SCORE : %d LIVES : %d", gamecontext.score, gamecontext.lives), (Vector2){10, 250}, 50, 1, RED);
+            for (int i = 0; i<8; i++){
+                DrawTextEx(DEBUG_FONT, TextFormat("%d", player.neighbours[i]), (Vector2){10 * (10 * i), 200}, 50, 1, RED);
+            }
+
+            if (WindowShouldClose()){
+                //free les trucs alloués
+                UndoBorders(&borders);
+                RoamClosePlayer(&player);
+                free(tiles);
+                free(map);
+                free(cmap);
+
+
+                //fermer l'audio
+                SetMasterVolume(0.0f);
+                UnloadMusicStream(theme);
+                CloseAudioDevice();
+
+                //décharger les textures, fermer la fenètre
+                UnloadFont(DEBUG_FONT);
+                UnloadTexture(TILEMAP);
+                UnloadTexture(SPRITES);
+                //UnloadTexture(GAME_TILEMAP);
+                CloseWindow();
+
+                return 0;
+            }
+        }
 
         //draw
         BeginDrawing();
@@ -167,8 +312,6 @@ int main(){
 
         //afficher lipoticha :3
         RoamDrawPlayer(player, SPRITES);
-
-        GameDrawIngredients(&ingredients[0], screenzone);
 
         //afficher la souris
         DrawCircle(player.mousepos.x, player.mousepos.y, 30, otherBlue);
@@ -187,6 +330,7 @@ int main(){
         DrawTextEx(DEBUG_FONT, TextFormat("DELTA_T : %lf", delta_time), (Vector2){10, 50}, 50, 1, RED);
         DrawTextEx(DEBUG_FONT, TextFormat("X : %f Y : %f", player.pos.x, player.pos.y), (Vector2){10, 100}, 50, 1, RED);
         DrawTextEx(DEBUG_FONT, TextFormat("Tile : %d X : %d Y : %d", player.tile, player.tile_x, player.tile_y), (Vector2){10, 150}, 50, 1, RED);
+        DrawTextEx(DEBUG_FONT, TextFormat("SCORE : %d LIVES : %d", gamecontext.score, gamecontext.lives), (Vector2){10, 250}, 50, 1, RED);
         for (int i = 0; i<8; i++){
             DrawTextEx(DEBUG_FONT, TextFormat("%d", player.neighbours[i]), (Vector2){10 * (10 * i), 200}, 50, 1, RED);
         }

@@ -2,7 +2,8 @@ TWCBP
 
 ____TODO:________________________________________
 
-add main gameplay mechanic...
+DONE (kinda) add main gameplay mechanic...
+add 
 
 DONE fix collisions
 
@@ -13,9 +14,9 @@ make animation system for the player
 
 DONE make the map file useful (draw tiles accordingly)
 
-make a fucking menu 
+DONE (kinda) make a fucking menu 
 
-find a way to switch between the loops
+DONE find a way to switch between the loops
 
 go to sleep
 
